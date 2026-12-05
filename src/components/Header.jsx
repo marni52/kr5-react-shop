@@ -1,15 +1,15 @@
 import ShoppingCartIcon from '@mui/icons-material/ShoppingCart';
-import { AppBar, Box, Button, Toolbar, Typography } from '@mui/material';
+import { AppBar, Badge, Box, Button, Toolbar, Typography } from '@mui/material';
 import { NavLink, useLocation } from 'react-router-dom';
 
 const navItems = [
   { to: '/', label: 'Главная' },
   { to: '/catalog', label: 'Каталог' },
   { to: '/order', label: 'Заявка' },
-  { to: '/cart', label: 'Корзина', icon: <ShoppingCartIcon /> }
+  { to: '/cart', label: 'Корзина' }
 ];
 
-function Header() {
+function Header({ cartCount }) {
   const { pathname } = useLocation();
 
   // NavLink сам ставит класс active, но variant у Button нужно задать вручную
@@ -38,7 +38,16 @@ function Header() {
               end={item.to === '/'}
               color="inherit"
               variant={isActive(item.to) ? 'outlined' : 'text'}
-              startIcon={item.icon}
+              startIcon={
+                item.to === '/cart' ? (
+                  <Badge badgeContent={cartCount} color="secondary">
+                    <ShoppingCartIcon />
+                  </Badge>
+                ) : undefined
+              }
+              aria-label={
+                item.to === '/cart' ? `Корзина, товаров: ${cartCount}` : undefined
+              }
             >
               {item.label}
             </Button>
