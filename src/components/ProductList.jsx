@@ -1,28 +1,33 @@
+import { Alert, Box } from '@mui/material';
 import ProductCard from './ProductCard';
 
 function ProductList({ products, onAddToCart }) {
   if (products.length === 0) {
     return (
-      <p className="products-empty">
+      <Alert severity="info">
         По выбранным условиям товары не найдены.
-      </p>
+      </Alert>
     );
   }
 
   return (
-    <section className="products-section" aria-labelledby="products-title">
-      <h2 id="products-title">Список товаров</h2>
-
-      <div className="products-grid">
-        {products.map((product) => (
-          <ProductCard
-            key={product.id}
-            product={product}
-            onAddToCart={onAddToCart}
-          />
-        ))}
-      </div>
-    </section>
+    <Box
+      component="section"
+      aria-label="Список товаров"
+      sx={{
+        display: 'grid',
+        gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+        gap: 3
+      }}
+    >
+      {products.map((product) => (
+        <ProductCard
+          key={product.id}
+          product={product}
+          onAddToCart={onAddToCart}
+        />
+      ))}
+    </Box>
   );
 }
 
