@@ -16,7 +16,7 @@ import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
 import { getCategoryName } from '../utils/categories';
 
-function ProductPage() {
+function ProductPage({ onAddToCart }) {
   const { productId } = useParams();
   const [product, setProduct] = useState(null);
   const [isLoading, setIsLoading] = useState(true);
@@ -142,14 +142,18 @@ function ProductPage() {
               />
             </Stack>
 
-            <Button
-              component={Link}
-              to="/order"
-              variant="contained"
-              sx={{ justifySelf: 'start' }}
-            >
-              Оставить заявку
-            </Button>
+            <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
+              <Button
+                variant="contained"
+                disabled={!product.isAvailable}
+                onClick={() => onAddToCart(product)}
+              >
+                {product.isAvailable ? 'Добавить в корзину' : 'Нет в наличии'}
+              </Button>
+              <Button component={Link} to="/order" variant="outlined">
+                Оставить заявку
+              </Button>
+            </Stack>
           </CardContent>
         </Card>
       </Stack>
