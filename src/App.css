@@ -365,3 +365,24 @@
     grid-template-columns: 1fr;
   }
 }
+
+/* Сообщения о загрузке и ошибке (практика 23) */
+.status-message {
+  margin: 0;
+  padding: 16px;
+  background-color: #ffffff;
+  border: 1px solid #d1d5db;
+  border-radius: 8px;
+}
+
+.status-message--error {
+  color: #991b1b;
+  background-color: #fef2f2;
+  border-color: #fecaca;
+}
+
+button.button-link {
+  font: inherit;
+  border: none;
+  cursor: pointer;
+}
