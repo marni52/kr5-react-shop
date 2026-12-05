@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react';
-import { Alert, Box, Button, Paper, Stack, Typography } from '@mui/material';
+import { Alert, Box, Button, CircularProgress, Paper, Stack, Typography } from '@mui/material';
+import { sendOrder } from '../api/orderApi';
 import FormField from '../components/FormField';
+import { formatPrice, getCartCount, getCartSubtotal } from '../utils/cartUtils';
 import { validateOrderForm } from '../utils/formValidation';
 
 const ORDER_DRAFT_STORAGE_KEY = 'kr5-react-shop-order-draft';
@@ -30,10 +32,11 @@ function loadDraft() {
   }
 }
 
-function OrderPage() {
+function OrderPage({ cart, onOrderSent }) {
   const [formData, setFormData] = useState(loadDraft);
   const [isSubmitted, setIsSubmitted] = useState(false);
   const [formMessage, setFormMessage] = useState('');
+  const [isSending, setIsSending] = useState(false);
 
   const errors = validateOrderForm(formData);
   const isFormValid = Object.keys(errors).length === 0;
@@ -60,7 +63,7 @@ function OrderPage() {
     localStorage.removeItem(ORDER_DRAFT_STORAGE_KEY);
   }
 
-  function handleSubmit(event) {
+  async function handleSubmit(event) {
     event.preventDefault();
     setIsSubmitted(true);
 
@@ -69,9 +72,16 @@ function OrderPage() {
       return;
     }
 
-    console.table(formData);
+    setIsSending(true);
+    setFormMessage('');
+
+    // вместе с контактами отправляем состав корзины
+    const result = await sendOrder({ ...formData, cart });
+
+    setIsSending(false);
     clearForm();
-    setFormMessage('Заявка подготовлена. Данные выведены в консоль.');
+    onOrderSent();
+    setFormMessage(`Заявка №${result.orderId} отправлена. Мы свяжемся с вами.`);
   }
 
   return (
@@ -89,6 +99,13 @@ function OrderPage() {
             Заполните форму. Данные сохраняются как черновик в браузере.
           </Typography>
         </Box>
+
+        {cart.length > 0 && (
+          <Alert severity="info">
+            В заявку попадёт корзина: {getCartCount(cart)} шт. на{' '}
+            {formatPrice(getCartSubtotal(cart))}
+          </Alert>
+        )}
 
         <Box
           component="form"
@@ -136,8 +153,13 @@ function OrderPage() {
           />
 
           <Stack direction={{ xs: 'column', sm: 'row' }} spacing={2}>
-            <Button variant="contained" type="submit">
-              Отправить заявку
+            <Button
+              variant="contained"
+              type="submit"
+              disabled={isSending}
+              startIcon={isSending ? <CircularProgress size={18} color="inherit" /> : null}
+            >
+              {isSending ? 'Отправка...' : 'Отправить заявку'}
             </Button>
             <Button
               variant="outlined"

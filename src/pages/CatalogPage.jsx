@@ -3,7 +3,7 @@ import {
   Alert,
   Box,
   Button,
-  CircularProgress,
+  Skeleton,
   Stack,
   Typography
 } from '@mui/material';
@@ -12,9 +12,9 @@ import CatalogControls from '../components/CatalogControls';
 import ProductList from '../components/ProductList';
 import { getPreparedProducts } from '../utils/productUtils';
 
-const ADDED_COUNT_STORAGE_KEY = 'kr5-react-shop-added-count';
+const SKELETON_COUNT = 6;
 
-function CatalogPage() {
+function CatalogPage({ onAddToCart }) {
   const [products, setProducts] = useState([]);
   const [isLoading, setIsLoading] = useState(true);
   const [error, setError] = useState('');
@@ -23,10 +23,6 @@ function CatalogPage() {
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedCategory, setSelectedCategory] = useState('all');
   const [sortType, setSortType] = useState('default');
-  const [addedCount, setAddedCount] = useState(() => {
-    const savedCount = localStorage.getItem(ADDED_COUNT_STORAGE_KEY);
-    return Number(savedCount) || 0;
-  });
 
   useEffect(() => {
     const controller = new AbortController();
@@ -62,25 +58,33 @@ function CatalogPage() {
     };
   }, [reloadKey]);
 
-  useEffect(() => {
-    localStorage.setItem(ADDED_COUNT_STORAGE_KEY, String(addedCount));
-  }, [addedCount]);
-
   function handleRetry() {
     setReloadKey((prevKey) => prevKey + 1);
-  }
-
-  function handleAddToCart(product) {
-    console.log(`Товар добавлен: ${product.title}`);
-    setAddedCount((prevCount) => prevCount + 1);
   }
 
   if (isLoading) {
     return (
       <main className="app-main">
-        <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
-          <CircularProgress />
-          <Typography sx={{ mt: 2 }}>Загрузка товаров...</Typography>
+        {/* пока товары грузятся, показываем серые заготовки карточек */}
+        <Typography variant="h4" component="h2" sx={{ mb: 3 }}>
+          Каталог товаров
+        </Typography>
+        <Box
+          aria-busy="true"
+          aria-label="Загрузка товаров"
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: 'repeat(auto-fill, minmax(240px, 1fr))',
+            gap: 3
+          }}
+        >
+          {Array.from({ length: SKELETON_COUNT }, (_, index) => (
+            <Box key={index}>
+              <Skeleton variant="rectangular" height={180} />
+              <Skeleton sx={{ mt: 1 }} />
+              <Skeleton width="60%" />
+            </Box>
+          ))}
         </Box>
       </main>
     );
@@ -118,8 +122,6 @@ function CatalogPage() {
           </Typography>
           <Typography color="text.secondary">
             Найдено товаров: <strong>{visibleProducts.length}</strong>
-            {' · '}
-            Добавлено: <strong>{addedCount}</strong>
           </Typography>
         </Box>
 
@@ -134,7 +136,7 @@ function CatalogPage() {
 
         <ProductList
           products={visibleProducts}
-          onAddToCart={handleAddToCart}
+          onAddToCart={onAddToCart}
         />
       </Box>
     </main>
