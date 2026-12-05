@@ -1,12 +1,20 @@
 import { useEffect, useState } from 'react';
+import {
+  Alert,
+  Box,
+  Button,
+  Card,
+  CardContent,
+  CardMedia,
+  Chip,
+  CircularProgress,
+  Paper,
+  Stack,
+  Typography
+} from '@mui/material';
 import { Link, useParams } from 'react-router-dom';
 import { getProductById } from '../api/productsApi';
-
-const categoryNames = {
-  audio: 'Аудио',
-  input: 'Клавиатуры и мыши',
-  accessories: 'Аксессуары',
-};
+import { getCategoryName } from '../utils/categories';
 
 function ProductPage() {
   const { productId } = useParams();
@@ -55,9 +63,10 @@ function ProductPage() {
   if (isLoading) {
     return (
       <main className="app-main">
-        <section className="product-page">
-          <p className="status-message">Загрузка товара...</p>
-        </section>
+        <Box sx={{ display: 'grid', placeItems: 'center', minHeight: 240 }}>
+          <CircularProgress />
+          <Typography sx={{ mt: 2 }}>Загрузка товара...</Typography>
+        </Box>
       </main>
     );
   }
@@ -65,13 +74,14 @@ function ProductPage() {
   if (error) {
     return (
       <main className="app-main">
-        <section className="product-page">
-          <h2>Не удалось загрузить товар</h2>
-          <p className="status-message status-message--error">{error}</p>
-          <button className="button-link" type="button" onClick={handleRetry}>
+        <Stack spacing={2} sx={{ alignItems: 'flex-start' }}>
+          <Alert severity="error" sx={{ width: '100%' }}>
+            Не удалось загрузить товар: {error}
+          </Alert>
+          <Button variant="contained" type="button" onClick={handleRetry}>
             Попробовать снова
-          </button>
-        </section>
+          </Button>
+        </Stack>
       </main>
     );
   }
@@ -79,56 +89,70 @@ function ProductPage() {
   if (!product) {
     return (
       <main className="app-main">
-        <section className="product-page">
-          <h2>Товар не найден</h2>
-          <p>Проверьте адрес страницы или вернитесь в каталог.</p>
-          <Link className="button-link" to="/catalog">
+        <Paper sx={{ p: 3, display: 'grid', gap: 2, justifyItems: 'start' }}>
+          <Typography variant="h5" component="h2">
+            Товар не найден
+          </Typography>
+          <Typography>Проверьте адрес страницы или вернитесь в каталог.</Typography>
+          <Button component={Link} to="/catalog" variant="contained">
             Вернуться в каталог
-          </Link>
-        </section>
+          </Button>
+        </Paper>
       </main>
     );
   }
 
   return (
     <main className="app-main">
-      <section className="product-page">
-        <Link className="back-link" to="/catalog">
+      <Stack spacing={2}>
+        <Button component={Link} to="/catalog" sx={{ alignSelf: 'flex-start' }}>
           ← Назад в каталог
-        </Link>
+        </Button>
 
-        <article className="product-details">
+        <Card
+          sx={{
+            display: 'grid',
+            gridTemplateColumns: { xs: '1fr', md: 'minmax(240px, 420px) 1fr' }
+          }}
+        >
           {product.image && (
-            <img
-              className="product-details__image"
-              src={product.image}
+            <CardMedia
+              component="img"
+              image={product.image}
               alt={product.title}
+              sx={{ height: { xs: 240, md: '100%' }, objectFit: 'cover' }}
             />
           )}
 
-          <div className="product-details__content">
-            <h2>{product.title}</h2>
-            <p>{product.description}</p>
-            <p>
-              <strong>Категория:</strong>{' '}
-              {categoryNames[product.category] || product.category}
-            </p>
-            <p>
-              <strong>Цена:</strong> {product.price.toLocaleString('ru-RU')} руб.
-            </p>
-            <p>
-              <strong>Рейтинг:</strong> {product.rating}
-            </p>
-            <p>
-              <strong>Статус:</strong>{' '}
-              {product.isAvailable ? 'В наличии' : 'Нет в наличии'}
-            </p>
-            <Link className="button-link" to="/order">
+          <CardContent sx={{ display: 'grid', gap: 2, alignContent: 'start' }}>
+            <Typography variant="h4" component="h2">
+              {product.title}
+            </Typography>
+            <Typography color="text.secondary">{product.description}</Typography>
+            <Typography variant="h5" component="p">
+              {product.price.toLocaleString('ru-RU')} руб.
+            </Typography>
+
+            <Stack direction="row" spacing={1} useFlexGap sx={{ flexWrap: 'wrap' }}>
+              <Chip label={getCategoryName(product.category)} variant="outlined" />
+              <Chip label={`Рейтинг ${product.rating}`} variant="outlined" />
+              <Chip
+                label={product.isAvailable ? 'В наличии' : 'Нет в наличии'}
+                color={product.isAvailable ? 'success' : 'default'}
+              />
+            </Stack>
+
+            <Button
+              component={Link}
+              to="/order"
+              variant="contained"
+              sx={{ justifySelf: 'start' }}
+            >
               Оставить заявку
-            </Link>
-          </div>
-        </article>
-      </section>
+            </Button>
+          </CardContent>
+        </Card>
+      </Stack>
     </main>
   );
 }

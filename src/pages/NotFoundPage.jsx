@@ -1,17 +1,20 @@
+import { Button, Paper, Typography } from '@mui/material';
 import { Link } from 'react-router-dom';
 
 function NotFoundPage() {
   return (
     <main className="app-main">
-      <section className="not-found-page">
-        <h2>Страница не найдена</h2>
-        <p>
+      <Paper sx={{ p: 3, display: 'grid', gap: 2, justifyItems: 'start' }}>
+        <Typography variant="h5" component="h2">
+          Страница не найдена
+        </Typography>
+        <Typography>
           Возможно, адрес был введён неправильно или такой страницы больше нет.
-        </p>
-        <Link className="button-link" to="/">
+        </Typography>
+        <Button component={Link} to="/" variant="contained">
           Вернуться на главную
-        </Link>
-      </section>
+        </Button>
+      </Paper>
     </main>
   );
 }

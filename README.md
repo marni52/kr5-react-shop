@@ -63,3 +63,20 @@
 `GET /api/products` и `GET /api/products/:id`.
 
 Проверено: при ответе 404 выводится «Ошибка HTTP: 404», после повторной попытки каталог загружается.
+
+## Практическая работа №24
+
+Выполнено:
+- установлены `@mui/material`, `@emotion/react`, `@emotion/styled`, `@mui/icons-material`;
+- создана тема `src/theme/muiTheme.js`, приложение обёрнуто в `ThemeProvider`, подключён `CssBaseline`;
+- шапка переделана на `AppBar` и `Toolbar`, пункты меню — `Button` с `component={NavLink}`;
+- карточки товаров — `Card`, `CardMedia`, `CardContent`, `CardActions`, `Chip`;
+- поиск, фильтр и сортировка — `TextField`, `Select`, `MenuItem`;
+- поля формы — `TextField`, ошибки выводятся через `error` и `helperText`, сообщение формы — `Alert`;
+- загрузка — `CircularProgress`, ошибка загрузки — `Alert` с кнопкой повтора;
+- из `App.css` удалены стили, которые больше не используются.
+
+Замечание: в методичке у кнопки меню `variant` задаётся функцией как у `NavLink`, но `variant` получает сама кнопка MUI, поэтому активный пункт определяю через `useLocation`.
+Названия категорий вынесены в `src/utils/categories.js`, они нужны и в фильтре, и в карточках.
+
+Проверено на ширине 375 и 1280 px: горизонтальной прокрутки нет, фильтры на телефоне идут в один столбец.
